@@ -1,0 +1,3 @@
+{"op":"upsert","id":"a","type":"stack","parent":null,"props":{}}
+{"op":"upsert","id":"b","type":"stack","parent":"a","props":{}}
+{"op":"upsert","id":"a","type":"stack","parent":"b","props":{}}

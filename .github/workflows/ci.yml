@@ -1,0 +1,39 @@
+name: Engine, consumer and skill checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_BUILD_JOBS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt
+      - run: npm ci --ignore-scripts
+      - run: cargo fmt --manifest-path engine/Cargo.toml --check
+      - run: cargo test --manifest-path engine/Cargo.toml --locked
+      - run: npm run build:wasm
+      - run: npx playwright-core install --with-deps chromium
+        if: runner.os == 'Linux'
+      - run: npm run check
+      - run: git diff --exit-code -- skills/rill-ui
+      - run: npm run bench
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ matrix.os }}
+          path: |
+            bench/results/
+            docs/studio.png
+          retention-days: 14

@@ -1,0 +1,7 @@
+{"op":"upsert","id":"welcome","type":"card","parent":null,"props":{"label":"A WORKSPACE, TAKING SHAPE"}}
+{"op":"upsert","id":"heading","type":"text","parent":"welcome","props":{"text":"Make room for your next idea."}}
+{"op":"upsert","id":"name","type":"input","parent":"welcome","props":{"label":"What should we call you?","placeholder":"Your name"}}
+{"op":"upsert","id":"progress","type":"progress","parent":"welcome","props":{"label":"Preparing your space","value":25}}
+{"op":"upsert","id":"progress","type":"progress","parent":"welcome","props":{"label":"Putting things in place","value":65}}
+{"op":"upsert","id":"progress","type":"progress","parent":"welcome","props":{"label":"Everything is ready","value":100}}
+{"op":"upsert","id":"go","type":"button","parent":"welcome","props":{"label":"Let's begin ↗","action":"workspace.create"}}

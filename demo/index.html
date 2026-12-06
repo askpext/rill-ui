@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Rill UI — a little stream, a live interface</title>
+    <link rel="stylesheet" href="/dist/style.css" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        color: #e7ede9;
+        background: #101714;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1160px;
+        margin: auto;
+        padding: 54px 32px;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand {
+        font:
+          600 16px ui-monospace,
+          monospace;
+        letter-spacing: -0.04em;
+      }
+      .mark {
+        color: #b6efca;
+        margin-right: 12px;
+      }
+      .tag {
+        color: #7e9588;
+        font:
+          11px ui-monospace,
+          monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+      h1 {
+        font-size: clamp(32px, 5vw, 54px);
+        line-height: 1.08;
+        font-weight: 450;
+        letter-spacing: -0.05em;
+        margin: 75px 0 18px;
+        max-width: 700px;
+      }
+      .intro {
+        color: #93a79b;
+        font-size: 15px;
+        max-width: 580px;
+        line-height: 1.7;
+      }
+      .toolbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 35px 0 22px;
+      }
+      button,
+      select {
+        font:
+          12px ui-monospace,
+          monospace;
+        background: #1c2922;
+        color: #c9ded1;
+        border: 1px solid #ffffff18;
+        border-radius: 8px;
+        padding: 10px 15px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #283c30;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #b6efca;
+        outline-offset: 3px;
+      }
+      .status {
+        margin-left: auto;
+        font:
+          11px ui-monospace,
+          monospace;
+        color: #8aa895;
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        border: 1px solid #ffffff13;
+        border-radius: 20px;
+        overflow: hidden;
+        min-height: 460px;
+      }
+      .pane {
+        min-width: 0;
+        padding: 24px;
+      }
+      .source {
+        border-right: 1px solid #ffffff13;
+        background: #0c120f;
+      }
+      .pane-label {
+        font:
+          10px ui-monospace,
+          monospace;
+        color: #809889;
+        letter-spacing: 0.12em;
+        margin-bottom: 24px;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font:
+          11px/1.9 ui-monospace,
+          monospace;
+        color: #779a86;
+        margin: 0;
+        max-height: 400px;
+        overflow: auto;
+      }
+      #output {
+        font-size: 15px;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 24px;
+        font:
+          10px/1.7 ui-monospace,
+          monospace;
+        color: #668271;
+      }
+      #action {
+        color: #b6efca;
+        min-height: 20px;
+        margin-top: 22px;
+        font:
+          12px ui-monospace,
+          monospace;
+      }
+      @media (max-width: 760px) {
+        main {
+          padding: 28px 20px;
+        }
+        h1 {
+          margin-top: 50px;
+        }
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        .source {
+          border-right: 0;
+          border-bottom: 1px solid #ffffff13;
+        }
+        pre {
+          max-height: 180px;
+        }
+        .tag {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .workspace {
+          animation: arrive 0.5s ease-out;
+        }
+        @keyframes arrive {
+          from {
+            opacity: 0;
+            transform: translateY(8px);
+          }
+          to {
+            opacity: 1;
+            transform: none;
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand"><span class="mark">≈</span>rill ui</div>
+        <span class="tag">A small runtime for interfaces in motion</span>
+      </header>
+      <h1>A little stream.<br />A live interface.</h1>
+      <p class="intro">
+        Watch structured output become something you can use. Small pieces
+        arrive, the interface takes shape, and your input stays yours.
+      </p>
+      <div class="toolbar">
+        <button id="play">Replay stream ↗</button
+        ><button id="pause">Pause</button
+        ><label class="tag" for="engine">Engine</label
+        ><select id="engine" aria-label="Engine">
+          <option value="ts">TypeScript</option>
+          <option value="wasm">Rust / Wasm</option></select
+        ><span id="status" class="status" role="status">Ready</span>
+      </div>
+      <div class="workspace">
+        <section class="pane source">
+          <div class="pane-label">01 / THE STREAM</div>
+          <pre id="source" aria-label="Incoming operations"></pre>
+        </section>
+        <section class="pane">
+          <div class="pane-label">02 / THE INTERFACE</div>
+          <div id="output"></div>
+          <div id="action" role="status"></div>
+        </section>
+      </div>
+      <footer>
+        <span
+          >Declarative operations. Native controls. Your components next.</span
+        ><span>NO GENERATED JAVASCRIPT</span>
+      </footer>
+    </main>
+    <script type="module" src="/demo/main.js"></script>
+  </body>
+</html>

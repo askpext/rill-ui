@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rill UI"
+  short_description: "Build and validate progressive streaming interfaces"
+  default_prompt: "Use $rill-ui to generate a progressive interface and validate its stream before integration."
