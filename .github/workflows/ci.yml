@@ -29,6 +29,8 @@ jobs:
       - run: npm run check
       - run: git diff --exit-code -- skills/rill-ui
       - run: npm run bench
+      - run: npm run bench:openui:setup
+      - run: npm run bench:openui
       - uses: actions/upload-artifact@v4
         if: always()
         with:

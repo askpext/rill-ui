@@ -6,7 +6,7 @@ A small, framework-independent engine that turns streamed model output into inte
 
 ![The Rill studio: an incoming stream beside its live interface](docs/studio.png)
 
-[Protocol](docs/protocol.md) · [Agent skill](skills/rill-ui/SKILL.md) · [Benchmarks](bench/results/latest.md) · [Contributing](CONTRIBUTING.md)
+[Protocol](docs/protocol.md) · [Agent skill](skills/rill-ui/SKILL.md) · [Benchmarks](bench/results/latest.md) · [OpenUI comparison](bench/results/openui.md) � [Developer readiness](docs/developer-readiness.md) � [Contributing](CONTRIBUTING.md)
 
 ## Why two engines?
 
@@ -27,7 +27,17 @@ We started by testing a question: would a Rust/WebAssembly rewrite make a tiny U
 | 1,000 updates, following 101 setup operations |          9.125 ms |        13.138 ms |
 | Small form delivered one byte at a time       |          0.070 ms |         0.753 ms |
 
-One local Windows run, Ryzen 5 5500H, Node 24.12.0. Ten warmups and fifty measured sessions per engine/workload. Timings include engine creation, byte transfer, parsing, validation, change output, snapshot and disposal; they exclude DOM rendering, module imports, model latency and Wasm compilation. Compilation/first-session times, CPU measurements, whole-process RSS, compression sizes and snapshot hashes are preserved in the [raw results](bench/results/latest.json). RSS is **not** an isolated engine memory measurement. Run `npm run bench` to reproduce. These are not benchmarks against OpenUI, nor evidence that Wasm is always slower.
+One local Windows run, Ryzen 5 5500H, Node 24.12.0. Ten warmups and fifty measured sessions per engine/workload. Timings include engine creation, byte transfer, parsing, validation, change output, snapshot and disposal; they exclude DOM rendering, module imports, model latency and Wasm compilation. Compilation/first-session times, CPU measurements, whole-process RSS, compression sizes and snapshot hashes are preserved in the [raw results](bench/results/latest.json). RSS is **not** an isolated engine memory measurement. Run `npm run bench` to reproduce. These initial measurements compare our two engines; they are not evidence that Wasm is always slower.
+
+## How does it compare to OpenUI?
+
+We also measured the **published OpenUI 1.2.1 core and React renderer**, using the same form and text-dashboard content with custom native controls, without its built-in UI kit. The sample Rill renderer application is **2.5 KB gzip**, versus **197 KB** for OpenUI with React included, or **128 KB** with React/ReactDOM external. On the local 1,000-text-node test, streaming plus synchronous DOM commits took **31.7 ms versus 65.4 ms**.
+
+With the entire source delivered at once, OpenUI was faster: **10.2 ms versus Rill at 25.7 ms** on the same dashboard. Performance depends on delivery and batching; our per-node tree/sibling scans need work.
+
+That comes with substantial differences: OpenUI offers component registration, schema-driven prompts, reactive forms, queries and framework integrations. Its source format also used **39.9 KB versus Rill's 105.8 KB** for the same dashboard. More model output can outweigh runtime savings. This narrow benchmark does not establish feature parity or better real model response times.
+
+Read the [reproducible comparison and caveats](bench/results/openui.md) and the [specific gaps before a developer-facing release](docs/developer-readiness.md). Run `npm run bench:openui:setup` followed by `npm run bench:openui`; comparison dependencies are isolated from the library.
 
 ## Try it locally
 

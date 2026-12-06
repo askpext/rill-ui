@@ -35,7 +35,10 @@
     "bench": "node bench/run.mjs",
     "demo": "node scripts/serve.mjs",
     "check": "npm test && npm run test:browser",
-    "licenses": "node scripts/licenses.mjs"
+    "licenses": "node scripts/licenses.mjs",
+    "bench:openui:setup": "npm ci --prefix bench/openui --ignore-scripts",
+    "bench:openui": "node bench/openui/run.mjs",
+    "bench:openui:verify": "node bench/openui/probe.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.1",

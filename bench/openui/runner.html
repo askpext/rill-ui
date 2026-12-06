@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Comparison harness</title>
+    <link rel="stylesheet" href="/dist/style.css" />
+    <style>
+      body {
+        background: #101714;
+      }
+      #host {
+        width: 800px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="host" class="rill"></div>
+    <script type="module">
+      const kind = new URL(location.href).searchParams.get("engine");
+      const { start } = await import(`/artifacts/openui/${kind}.js`);
+      window.runComparison = async ({
+        source,
+        size,
+        warmups = 3,
+        samples = 15,
+      }) => {
+        const host = document.getElementById("host"),
+          bytes = new TextEncoder().encode(source);
+        const chunks = Array.from(
+          { length: Math.ceil(bytes.length / size) },
+          (_, i) => bytes.subarray(i * size, (i + 1) * size),
+        );
+        function summary() {
+          return {
+            headings: [...host.querySelectorAll("h3")].map(
+              (n) => n.textContent,
+            ),
+            text: [...host.querySelectorAll("p")].map((n) => n.textContent),
+            inputs: [...host.querySelectorAll("input")].map((n) => ({
+              label: n.closest("label").textContent,
+              value: n.value,
+            })),
+            buttons: [...host.querySelectorAll("button")].map(
+              (n) => n.textContent,
+            ),
+          };
+        }
+        let final;
+        function session() {
+          const begin = performance.now(),
+            renderer = start(host);
+          for (const chunk of chunks) renderer.push(chunk);
+          renderer.finish();
+          const elapsed = performance.now() - begin;
+          final = summary();
+          renderer.dispose();
+          return elapsed;
+        }
+        session();
+        for (let i = 0; i < warmups; i++) session();
+        const times = [];
+        for (let i = 0; i < samples; i++) times.push(session());
+        times.sort((a, b) => a - b);
+        return {
+          p50Ms: times[Math.ceil(samples * 0.5) - 1],
+          p95Ms: times[Math.ceil(samples * 0.95) - 1],
+          warmups,
+          samples,
+          final,
+        };
+      };
+      window.ready = true;
+    </script>
+  </body>
+</html>
