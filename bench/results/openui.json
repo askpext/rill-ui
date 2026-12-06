@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-06T16:16:32.777Z",
+  "timestamp": "2026-12-06T17:38:34.674Z",
   "environment": {
     "node": "v24.12.0",
     "os": "Windows_NT",
@@ -18,10 +18,10 @@
   },
   "delivered": {
     "rillCore": {
-      "raw": 3765,
-      "gzip": 1629,
-      "brotli": 1470,
-      "sha256": "83bd54776534c48b489a112f1d65027490ea30b31708f17bdd5aa2b9ba1cc036"
+      "raw": 5321,
+      "gzip": 2096,
+      "brotli": 1867,
+      "sha256": "e451cf64eea5941bc485e90e66b10e6870a7d1470131e89b9d7c50d8db17336c"
     },
     "openuiParser": {
       "raw": 493758,
@@ -36,10 +36,10 @@
       "sha256": "951eae570cfccba1047f2db91bc488e97d550d5e583c5be30ef8c8ae0073c78d"
     },
     "rillNativeRendererApp": {
-      "raw": 6307,
-      "gzip": 2521,
-      "brotli": 2285,
-      "sha256": "112b835e5511678f2fcb2bb834e2c477f246d87f04245b42c2ed05d1c592b029"
+      "raw": 9007,
+      "gzip": 3410,
+      "brotli": 3070,
+      "sha256": "c5648ac16e2af697c9b0afb5dd87a26ee006d4877ae3ed131000717a32d9c1f5"
     },
     "openuiCustomNativeRendererApp": {
       "raw": 780514,
@@ -61,12 +61,12 @@
       "chunkBytes": 1024,
       "inputBytes": 270,
       "chunks": 1,
-      "p50Ms": 0.045000000000015916,
-      "p95Ms": 0.08050000000000068,
+      "p50Ms": 0.05559999999999832,
+      "p95Ms": 0.11880000000002156,
       "samples": 50,
       "warmups": 10,
       "cpuMs": 0,
-      "peakProcessRSSBytes": 60002304,
+      "peakProcessRSSBytes": 59957248,
       "normalizedSHA256": "ae18e09dc65625f53adc093afab286245a170e5ede6e2841d9614d457fbb1065"
     },
     {
@@ -75,12 +75,12 @@
       "chunkBytes": 1024,
       "inputBytes": 270,
       "chunks": 1,
-      "p50Ms": 0.2079000000000235,
-      "p95Ms": 0.6259000000000015,
+      "p50Ms": 0.2634999999999934,
+      "p95Ms": 0.5024999999999977,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 31,
-      "peakProcessRSSBytes": 64352256,
+      "cpuMs": 109,
+      "peakProcessRSSBytes": 64544768,
       "normalizedSHA256": "ae18e09dc65625f53adc093afab286245a170e5ede6e2841d9614d457fbb1065"
     },
     {
@@ -89,12 +89,12 @@
       "chunkBytes": 1024,
       "inputBytes": 70,
       "chunks": 1,
-      "p50Ms": 0.0893000000000086,
-      "p95Ms": 0.2516000000000247,
+      "p50Ms": 0.14390000000000214,
+      "p95Ms": 0.5309000000000026,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 16,
-      "peakProcessRSSBytes": 60715008,
+      "cpuMs": 0,
+      "peakProcessRSSBytes": 60731392,
       "normalizedSHA256": "ae18e09dc65625f53adc093afab286245a170e5ede6e2841d9614d457fbb1065"
     },
     {
@@ -103,12 +103,12 @@
       "chunkBytes": 1024,
       "inputBytes": 10448,
       "chunks": 11,
-      "p50Ms": 0.755299999999977,
-      "p95Ms": 1.1037000000000035,
+      "p50Ms": 0.8563000000000045,
+      "p95Ms": 1.512200000000007,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 48,
-      "peakProcessRSSBytes": 64630784,
+      "cpuMs": 47,
+      "peakProcessRSSBytes": 64139264,
       "normalizedSHA256": "596e71f67f8ec499a1698efc728a619fff93ff8f85bdea0c46b066f32a2a2423"
     },
     {
@@ -117,12 +117,12 @@
       "chunkBytes": 1024,
       "inputBytes": 10448,
       "chunks": 11,
-      "p50Ms": 1.2623999999999853,
-      "p95Ms": 2.2309999999999945,
+      "p50Ms": 1.65270000000001,
+      "p95Ms": 4.063600000000008,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 63,
-      "peakProcessRSSBytes": 70033408,
+      "cpuMs": 156,
+      "peakProcessRSSBytes": 71593984,
       "normalizedSHA256": "596e71f67f8ec499a1698efc728a619fff93ff8f85bdea0c46b066f32a2a2423"
     },
     {
@@ -131,12 +131,12 @@
       "chunkBytes": 1024,
       "inputBytes": 3907,
       "chunks": 4,
-      "p50Ms": 0.7887999999999806,
-      "p95Ms": 2.0648999999999944,
+      "p50Ms": 1.4902999999999906,
+      "p95Ms": 3.6428000000000225,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 93,
-      "peakProcessRSSBytes": 76578816,
+      "cpuMs": 219,
+      "peakProcessRSSBytes": 75796480,
       "normalizedSHA256": "596e71f67f8ec499a1698efc728a619fff93ff8f85bdea0c46b066f32a2a2423"
     },
     {
@@ -145,12 +145,12 @@
       "chunkBytes": 1024,
       "inputBytes": 105849,
       "chunks": 104,
-      "p50Ms": 11.825600000000009,
-      "p95Ms": 14.435600000000022,
+      "p50Ms": 8.181299999999965,
+      "p95Ms": 10.343999999999937,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 610,
-      "peakProcessRSSBytes": 91348992,
+      "cpuMs": 454,
+      "peakProcessRSSBytes": 75759616,
       "normalizedSHA256": "39b64ccb4141aa49c9a666d3bda168eacf53a8b56e73dbdaecb07c2379a90f80"
     },
     {
@@ -159,12 +159,12 @@
       "chunkBytes": 1024,
       "inputBytes": 105849,
       "chunks": 104,
-      "p50Ms": 18.017499999999927,
-      "p95Ms": 20.787900000000036,
+      "p50Ms": 13.630700000000047,
+      "p95Ms": 18.875,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 1062,
-      "peakProcessRSSBytes": 77824000,
+      "cpuMs": 969,
+      "peakProcessRSSBytes": 75829248,
       "normalizedSHA256": "39b64ccb4141aa49c9a666d3bda168eacf53a8b56e73dbdaecb07c2379a90f80"
     },
     {
@@ -173,12 +173,12 @@
       "chunkBytes": 1024,
       "inputBytes": 39907,
       "chunks": 39,
-      "p50Ms": 43.46680000000015,
-      "p95Ms": 58.800500000000056,
+      "p50Ms": 57.16769999999997,
+      "p95Ms": 85.096,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 4047,
-      "peakProcessRSSBytes": 306397184,
+      "cpuMs": 4781,
+      "peakProcessRSSBytes": 301707264,
       "normalizedSHA256": "39b64ccb4141aa49c9a666d3bda168eacf53a8b56e73dbdaecb07c2379a90f80"
     },
     {
@@ -187,12 +187,12 @@
       "chunkBytes": 1,
       "inputBytes": 270,
       "chunks": 270,
-      "p50Ms": 0.06100000000000705,
-      "p95Ms": 0.14790000000002124,
+      "p50Ms": 0.07529999999999859,
+      "p95Ms": 0.3738999999999919,
       "samples": 50,
       "warmups": 10,
       "cpuMs": 0,
-      "peakProcessRSSBytes": 64176128,
+      "peakProcessRSSBytes": 63455232,
       "normalizedSHA256": "ae18e09dc65625f53adc093afab286245a170e5ede6e2841d9614d457fbb1065"
     },
     {
@@ -201,12 +201,12 @@
       "chunkBytes": 1,
       "inputBytes": 270,
       "chunks": 270,
-      "p50Ms": 0.70829999999998,
-      "p95Ms": 1.994499999999988,
+      "p50Ms": 0.8928999999999974,
+      "p95Ms": 2.5792000000000144,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 31,
-      "peakProcessRSSBytes": 65703936,
+      "cpuMs": 203,
+      "peakProcessRSSBytes": 64925696,
       "normalizedSHA256": "ae18e09dc65625f53adc093afab286245a170e5ede6e2841d9614d457fbb1065"
     },
     {
@@ -215,12 +215,12 @@
       "chunkBytes": 1,
       "inputBytes": 70,
       "chunks": 70,
-      "p50Ms": 0.7779000000000167,
-      "p95Ms": 1.6798000000000002,
+      "p50Ms": 0.9882000000000062,
+      "p95Ms": 2.329100000000011,
       "samples": 50,
       "warmups": 10,
-      "cpuMs": 94,
-      "peakProcessRSSBytes": 74407936,
+      "cpuMs": 109,
+      "peakProcessRSSBytes": 74518528,
       "normalizedSHA256": "ae18e09dc65625f53adc093afab286245a170e5ede6e2841d9614d457fbb1065"
     }
   ],
@@ -230,8 +230,8 @@
       "scenario": "small-form",
       "delivery": "stream",
       "chunkBytes": 1024,
-      "p50Ms": 0.19999999552965164,
-      "p95Ms": 0.7000000029802322,
+      "p50Ms": 0.20000000298023224,
+      "p95Ms": 0.5,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -255,8 +255,8 @@
       "scenario": "small-form",
       "delivery": "stream",
       "chunkBytes": 1024,
-      "p50Ms": 1.2999999970197678,
-      "p95Ms": 3.2999999970197678,
+      "p50Ms": 0.8999999985098839,
+      "p95Ms": 1.7999999970197678,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -281,7 +281,7 @@
       "delivery": "whole-source",
       "chunkBytes": 270,
       "p50Ms": 0.10000000149011612,
-      "p95Ms": 0.19999999552965164,
+      "p95Ms": 0.20000000298023224,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -305,8 +305,8 @@
       "scenario": "small-form",
       "delivery": "whole-source",
       "chunkBytes": 70,
-      "p50Ms": 0.5999999940395355,
-      "p95Ms": 1.4000000059604645,
+      "p50Ms": 0.8000000044703484,
+      "p95Ms": 1.7999999970197678,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -330,8 +330,8 @@
       "scenario": "dashboard-100",
       "delivery": "stream",
       "chunkBytes": 1024,
-      "p50Ms": 1.3000000044703484,
-      "p95Ms": 1.7999999970197678,
+      "p50Ms": 1.6000000014901161,
+      "p95Ms": 2.399999998509884,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -447,8 +447,8 @@
       "scenario": "dashboard-100",
       "delivery": "stream",
       "chunkBytes": 1024,
-      "p50Ms": 2.7000000029802322,
-      "p95Ms": 4.700000002980232,
+      "p50Ms": 2.899999998509884,
+      "p95Ms": 4.799999997019768,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -565,7 +565,7 @@
       "delivery": "whole-source",
       "chunkBytes": 10448,
       "p50Ms": 1.6000000014901161,
-      "p95Ms": 3.2000000029802322,
+      "p95Ms": 2.2999999970197678,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -681,8 +681,8 @@
       "scenario": "dashboard-100",
       "delivery": "whole-source",
       "chunkBytes": 3907,
-      "p50Ms": 3.2999999970197678,
-      "p95Ms": 5.200000002980232,
+      "p50Ms": 2.2000000029802322,
+      "p95Ms": 4.299999997019768,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -798,8 +798,8 @@
       "scenario": "dashboard-1000",
       "delivery": "stream",
       "chunkBytes": 1024,
-      "p50Ms": 31.700000002980232,
-      "p95Ms": 38.70000000298023,
+      "p50Ms": 14.799999997019768,
+      "p95Ms": 17,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -1815,8 +1815,8 @@
       "scenario": "dashboard-1000",
       "delivery": "stream",
       "chunkBytes": 1024,
-      "p50Ms": 65.39999999850988,
-      "p95Ms": 75.69999999552965,
+      "p50Ms": 100.29999999701977,
+      "p95Ms": 126.39999999850988,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -2832,8 +2832,8 @@
       "scenario": "dashboard-1000",
       "delivery": "whole-source",
       "chunkBytes": 105849,
-      "p50Ms": 25.69999999552965,
-      "p95Ms": 29.299999997019768,
+      "p50Ms": 13.700000002980232,
+      "p95Ms": 16.899999998509884,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -3849,8 +3849,8 @@
       "scenario": "dashboard-1000",
       "delivery": "whole-source",
       "chunkBytes": 39907,
-      "p50Ms": 10.200000002980232,
-      "p95Ms": 18.5,
+      "p50Ms": 15,
+      "p95Ms": 21,
       "warmups": 3,
       "samples": 15,
       "final": {
@@ -4865,8 +4865,10 @@
   "bundleInputs": {
     "rill": [
       "bench/openui/browser-rill.mjs",
+      "dist/builtins.json",
       "dist/dom.js",
-      "dist/index.js"
+      "dist/index.js",
+      "dist/schema.js"
     ],
     "openui": [
       "bench/openui/browser-openui.mjs",

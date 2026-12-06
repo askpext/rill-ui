@@ -67,8 +67,8 @@
         flex-wrap: wrap;
         margin: 35px 0 22px;
       }
-      button,
-      select {
+      .toolbar button,
+      .toolbar select {
         font:
           12px ui-monospace,
           monospace;
@@ -79,7 +79,7 @@
         padding: 10px 15px;
         cursor: pointer;
       }
-      button:hover {
+      .toolbar button:hover {
         background: #283c30;
       }
       button:focus-visible,
@@ -205,8 +205,13 @@
         ><label class="tag" for="engine">Engine</label
         ><select id="engine" aria-label="Engine">
           <option value="ts">TypeScript</option>
-          <option value="wasm">Rust / Wasm</option></select
-        ><span id="status" class="status" role="status">Ready</span>
+          <option value="wasm">Rust / Wasm</option>
+        </select>
+        <select id="example" aria-label="Example">
+          <option value="welcome">Welcome</option>
+          <option value="custom">Custom components</option>
+        </select>
+        <span id="status" class="status" role="status">Ready</span>
       </div>
       <div class="workspace">
         <section class="pane source">
@@ -219,9 +224,23 @@
           <div id="action" role="status"></div>
         </section>
       </div>
+      <details style="margin-top: 24px">
+        <summary
+          style="
+            cursor: pointer;
+            font:
+              11px ui-monospace,
+              monospace;
+            color: #809889;
+          "
+        >
+          Generated model instructions
+        </summary>
+        <pre id="prompt" style="padding-top: 16px"></pre>
+      </details>
       <footer>
         <span
-          >Declarative operations. Native controls. Your components next.</span
+          >Declarative operations. Native controls. Your components, too.</span
         ><span>NO GENERATED JAVASCRIPT</span>
       </footer>
     </main>

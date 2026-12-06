@@ -1,10 +1,12 @@
 use indexmap::IndexMap;
 use serde_json::{json, Value};
+use std::collections::HashMap;
 const LINE_LIMIT: usize = 1048576;
 const STREAM_LIMIT: usize = 8388608;
-#[derive(Default)]
 pub struct Engine {
     nodes: IndexMap<String, Value>,
+    components: Value,
+    children: HashMap<String, usize>,
     pending: Vec<u8>,
     bytes: usize,
     line: usize,
@@ -22,8 +24,64 @@ fn id(v: &Value) -> bool {
                 .all(|x| x.is_ascii_alphanumeric() || *x == b'_' || *x == b'-')
     })
 }
-fn container(s: &str) -> bool {
-    matches!(s, "stack" | "row" | "card")
+impl Default for Engine {
+    fn default() -> Self {
+        Self {
+            nodes: IndexMap::new(),
+            components: serde_json::from_str(include_str!("../../src/builtins.json")).unwrap(),
+            children: HashMap::new(),
+            pending: vec![],
+            bytes: 0,
+            line: 0,
+            dropping: false,
+            closed: false,
+            output: vec![],
+        }
+    }
+}
+fn matches(schema: &Value, value: &Value) -> bool {
+    match schema["type"].as_str().unwrap_or("") {
+        "object" => {
+            let (Some(object), Some(props)) = (value.as_object(), schema["properties"].as_object())
+            else {
+                return false;
+            };
+            schema["required"].as_array().is_none_or(|keys| {
+                keys.iter()
+                    .all(|k| k.as_str().is_some_and(|s| object.contains_key(s)))
+            }) && object
+                .iter()
+                .all(|(k, v)| props.get(k).is_some_and(|s| matches(s, v)))
+        }
+        "array" => value
+            .as_array()
+            .is_some_and(|items| items.iter().all(|v| matches(&schema["items"], v))),
+        "null" => value.is_null(),
+        kind => {
+            let valid = match kind {
+                "string" => value.is_string(),
+                "boolean" => value.is_boolean(),
+                "number" | "integer" => value.as_f64().is_some_and(|n| {
+                    n.is_finite()
+                        && (kind != "integer"
+                            || (n.fract() == 0.0 && n.abs() <= 9007199254740991.0))
+                        && schema["minimum"].as_f64().is_none_or(|min| n >= min)
+                        && schema["maximum"].as_f64().is_none_or(|max| n <= max)
+                }),
+                _ => false,
+            };
+            valid
+                && schema["enum"].as_array().is_none_or(|values| {
+                    values.iter().any(|v| {
+                        if v.is_number() && value.is_number() {
+                            v.as_f64() == value.as_f64()
+                        } else {
+                            v == value
+                        }
+                    })
+                })
+        }
+    }
 }
 fn valid_depth(s: &str) -> bool {
     let (mut depth, mut quoted, mut escaped) = (0i32, false, false);
@@ -53,6 +111,17 @@ fn issue(errors: &mut Vec<Value>, line: usize, code: &str) {
     errors.push(json!({"line":line,"code":code}));
 }
 impl Engine {
+    fn count(&mut self, parent: Option<&str>, delta: i32) {
+        if let Some(p) = parent {
+            let count = self.children.entry(p.to_owned()).or_default();
+            if delta > 0 {
+                *count += 1;
+            } else {
+                *count = count.saturating_sub(1);
+            }
+        }
+    }
+
     fn apply(&mut self, v: Value) -> Result<Value, &'static str> {
         let obj = v.as_object().ok_or("SCHEMA")?;
         if !id(&v["id"]) {
@@ -90,6 +159,15 @@ impl Engine {
                 .filter(|n| removed.iter().any(|r| n["id"] == *r))
                 .map(|n| n["id"].clone())
                 .collect();
+            let parent = self
+                .nodes
+                .get(name)
+                .and_then(|n| n["parent"].as_str())
+                .map(str::to_owned);
+            self.count(parent.as_deref(), -1);
+            for id in &removed {
+                self.children.remove(id);
+            }
             self.nodes
                 .retain(|_, n| !removed.iter().any(|r| n["id"] == *r));
             return Ok(json!({"op":"remove","ids":ids}));
@@ -99,40 +177,19 @@ impl Engine {
             || obj
                 .keys()
                 .any(|k| !matches!(k.as_str(), "op" | "id" | "type" | "parent" | "props"))
-            || !matches!(
-                kind,
-                "stack" | "row" | "card" | "text" | "button" | "input" | "progress"
-            )
+            || self.components.get(kind).is_none()
             || !obj.contains_key("parent")
             || !(v["parent"].is_null() || id(&v["parent"]))
         {
             return Err("SCHEMA");
         }
         let props = v["props"].as_object().ok_or("SCHEMA")?;
-        for (k, value) in props {
-            let allowed = match kind {
-                "card" => k == "label",
-                "text" => k == "text",
-                "button" => matches!(k.as_str(), "label" | "action"),
-                "input" => matches!(k.as_str(), "label" | "value" | "placeholder"),
-                "progress" => matches!(k.as_str(), "label" | "value"),
-                _ => false,
-            };
-            if !allowed {
-                return Err("PROPS");
-            }
-            if kind == "progress" && k == "value" {
-                let number = value.as_f64().ok_or("PROPS")?;
-                if !number.is_finite() || !(0.0..=100.0).contains(&number) {
-                    return Err("PROPS");
-                }
-            } else if !value.is_string() {
-                return Err("PROPS");
-            }
+        if !matches(&self.components[kind]["props"], &v["props"]) {
+            return Err("PROPS");
         }
         if let Some(parent) = v["parent"].as_str() {
             let p = self.nodes.get(parent).ok_or("PARENT")?;
-            if !container(p["type"].as_str().unwrap()) {
+            if self.components[p["type"].as_str().unwrap()]["container"] != true {
                 return Err("PARENT_TYPE");
             }
             let mut cursor = Some(parent);
@@ -143,7 +200,9 @@ impl Engine {
                 cursor = self.nodes.get(c).and_then(|n| n["parent"].as_str());
             }
         }
-        if !container(kind) && self.nodes.values().any(|n| n["parent"] == name) {
+        if self.components[kind]["container"] != true
+            && self.children.get(name).copied().unwrap_or(0) > 0
+        {
             return Err("HAS_CHILDREN");
         }
         let exists = self.nodes.contains_key(name);
@@ -151,6 +210,18 @@ impl Engine {
             return Err("NODE_LIMIT");
         }
         let node = json!({"id":v["id"], "type":kind,"parent":v["parent"],"props":props});
+        let old = self
+            .nodes
+            .get(name)
+            .and_then(|n| n["parent"].as_str())
+            .map(str::to_owned);
+        let parent = v["parent"].as_str();
+        if !exists || old.as_deref() != parent {
+            if exists {
+                self.count(old.as_deref(), -1);
+            }
+            self.count(parent, 1);
+        }
         self.nodes.insert(name.to_owned(), node.clone());
         Ok(json!({"op":"upsert","node":node}))
     }
@@ -246,6 +317,17 @@ pub unsafe extern "C" fn dealloc(p: *mut u8, n: usize) {
 #[no_mangle]
 pub extern "C" fn engine_new() -> *mut Engine {
     Box::into_raw(Box::new(Engine::default()))
+}
+#[no_mangle]
+pub unsafe extern "C" fn engine_configure(h: *mut Engine, p: *const u8, n: usize) -> u32 {
+    let Ok(value) = serde_json::from_slice::<Value>(std::slice::from_raw_parts(p, n)) else {
+        return 0;
+    };
+    if !value.is_object() || !(*h).nodes.is_empty() || (*h).bytes != 0 {
+        return 0;
+    }
+    (*h).components = value;
+    1
 }
 #[no_mangle]
 pub unsafe extern "C" fn engine_free(h: *mut Engine) {

@@ -12,6 +12,8 @@ jobs:
       CARGO_BUILD_JOBS: 1
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -29,6 +31,7 @@ jobs:
       - run: npm run check
       - run: git diff --exit-code -- skills/rill-ui
       - run: npm run bench
+      - run: npm run bench:registry
       - run: npm run bench:openui:setup
       - run: npm run bench:openui
       - uses: actions/upload-artifact@v4
@@ -38,4 +41,5 @@ jobs:
           path: |
             bench/results/
             docs/studio.png
+            docs/custom-components.png
           retention-days: 14

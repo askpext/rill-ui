@@ -6,7 +6,7 @@ const r = spawnSync(
   { stdio: "inherit" },
 );
 if (r.status !== 0) process.exit(r.status ?? 1);
-const { transform } = await import("esbuild");
+const { transform, build } = await import("esbuild");
 const { readFileSync, writeFileSync } = await import("node:fs");
 writeFileSync(
   "dist/style.css",
@@ -19,4 +19,16 @@ writeFileSync(
 );
 mkdirSync("skills/rill-ui/references", { recursive: true });
 copyFileSync("docs/protocol.md", "skills/rill-ui/references/protocol.md");
-copyFileSync("dist/index.js", "skills/rill-ui/scripts/engine.mjs");
+copyFileSync("docs/components.md", "skills/rill-ui/references/components.md");
+await build({
+  stdin: {
+    contents:
+      "export {StreamEngine} from './src/index.ts'; export {createLibrary} from './src/library.ts'; export {generatePrompt} from './src/prompt.ts';",
+    resolveDir: process.cwd(),
+  },
+  bundle: true,
+  format: "esm",
+  platform: "neutral",
+  target: "es2022",
+  outfile: "skills/rill-ui/scripts/engine.mjs",
+});

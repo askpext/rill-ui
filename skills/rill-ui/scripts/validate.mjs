@@ -1,21 +1,38 @@
 #!/usr/bin/env node
 import { createReadStream } from "node:fs";
 import { StreamEngine } from "./engine.mjs";
+import { loadLibrary } from "./load-library.mjs";
 const args = process.argv.slice(2);
 if (args.includes("--help")) {
-  console.log("Usage: node validate.mjs <file.ndjson | -> [--snapshot]");
+  console.log(
+    "Usage: node validate.mjs <file.ndjson | -> [--library manifest.json] [--snapshot]",
+  );
   process.exit(0);
 }
-const snapshot = args.includes("--snapshot");
-const paths = args.filter((x) => x !== "--snapshot");
+let snapshot = false,
+  libraryPath;
+const paths = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === "--snapshot") snapshot = true;
+  else if (
+    args[i] === "--library" &&
+    args[i + 1] &&
+    !args[i + 1].startsWith("--")
+  )
+    libraryPath = args[++i];
+  else paths.push(args[i]);
+}
 if (paths.length !== 1 || paths[0].startsWith("--")) {
-  console.error("Usage: node validate.mjs <file.ndjson | -> [--snapshot]");
+  console.error(
+    "Usage: node validate.mjs <file.ndjson | -> [--library manifest.json] [--snapshot]",
+  );
   process.exit(2);
 }
-const engine = new StreamEngine();
+let engine;
 const errors = [];
 let changes = 0;
 try {
+  engine = new StreamEngine(loadLibrary(libraryPath));
   for await (const chunk of paths[0] === "-"
     ? process.stdin
     : createReadStream(paths[0])) {
@@ -46,5 +63,5 @@ try {
   console.error(JSON.stringify({ status: "blocked", error: e.message }));
   process.exitCode = 2;
 } finally {
-  engine.dispose();
+  engine?.dispose();
 }

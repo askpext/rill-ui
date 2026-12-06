@@ -28,6 +28,7 @@ export function serve(port = 4178) {
               ".html": "text/html",
               ".js": "text/javascript",
               ".css": "text/css",
+              ".json": "application/json",
               ".wasm": "application/wasm",
               ".ndjson": "application/x-ndjson",
             }[extname(path)] ?? "application/octet-stream",

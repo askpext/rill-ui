@@ -1,0 +1,208 @@
+{
+  "timestamp": "2026-12-06T17:38:10.508Z",
+  "baseline": "78cc5e2374767ab42202407ab933a2772caee9df",
+  "environment": {
+    "node": "v24.12.0",
+    "os": "Windows_NT",
+    "cpu": "AMD Ryzen 5 5500H with Radeon Graphics         ",
+    "browser": "158.0.4370.61"
+  },
+  "sizes": {
+    "beforeCore": {
+      "raw": 3765,
+      "gzip": 1628
+    },
+    "beforeDOM": {
+      "raw": 6611,
+      "gzip": 2659
+    },
+    "currentCore": {
+      "raw": 5321,
+      "gzip": 2096
+    },
+    "currentDOM": {
+      "raw": 9311,
+      "gzip": 3552
+    },
+    "withRegistry": {
+      "raw": 12163,
+      "gzip": 4412
+    },
+    "withRegistryAndPrompt": {
+      "raw": 13874,
+      "gzip": 5216
+    },
+    "beforeWasm": {
+      "raw": 113545,
+      "gzip": 49234,
+      "brotli": 42640
+    },
+    "currentWasm": {
+      "raw": 132473,
+      "gzip": 55609
+    }
+  },
+  "budgets": {
+    "currentCore": 2560,
+    "currentDOM": 4096,
+    "withRegistry": 5120,
+    "withRegistryAndPrompt": 6144
+  },
+  "runs": [
+    {
+      "engine": "before",
+      "workload": "small-form",
+      "p50Ms": 0.06080000000000041,
+      "p95Ms": 0.20720000000000027,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 3,
+      "inputBytes": 282,
+      "chunkBytes": 256,
+      "snapshotSHA256": "89d6e5a3fb022be57ad6ea8cd1f3916a165e232e1c6a5e0b6d69105c7ed5355a"
+    },
+    {
+      "engine": "current",
+      "workload": "small-form",
+      "p50Ms": 0.06810000000000116,
+      "p95Ms": 0.1629000000000076,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 3,
+      "inputBytes": 282,
+      "chunkBytes": 256,
+      "snapshotSHA256": "89d6e5a3fb022be57ad6ea8cd1f3916a165e232e1c6a5e0b6d69105c7ed5355a"
+    },
+    {
+      "engine": "before",
+      "workload": "dashboard-1000",
+      "p50Ms": 20.284800000000132,
+      "p95Ms": 37.68049999999994,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 1001,
+      "inputBytes": 110848,
+      "chunkBytes": 1024,
+      "snapshotSHA256": "8cf104c678b274cd6bd3652049db08ee7e436d08b41c1187967a863c4c957318"
+    },
+    {
+      "engine": "current",
+      "workload": "dashboard-1000",
+      "p50Ms": 12.430500000000052,
+      "p95Ms": 18.01920000000007,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 1001,
+      "inputBytes": 110848,
+      "chunkBytes": 1024,
+      "snapshotSHA256": "8cf104c678b274cd6bd3652049db08ee7e436d08b41c1187967a863c4c957318"
+    },
+    {
+      "engine": "before",
+      "workload": "updates-1000",
+      "p50Ms": 11.566500000000019,
+      "p95Ms": 15.302500000000009,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 1101,
+      "inputBytes": 109967,
+      "chunkBytes": 1024,
+      "snapshotSHA256": "3b7acb7ca2a42fd6787ec8ce92b3d20174aee32e0f047afa321186a41a3c6159"
+    },
+    {
+      "engine": "current",
+      "workload": "updates-1000",
+      "p50Ms": 9.996500000000083,
+      "p95Ms": 12.948499999999967,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 1101,
+      "inputBytes": 109967,
+      "chunkBytes": 1024,
+      "snapshotSHA256": "3b7acb7ca2a42fd6787ec8ce92b3d20174aee32e0f047afa321186a41a3c6159"
+    },
+    {
+      "engine": "before",
+      "workload": "bytewise-form",
+      "p50Ms": 0.11899999999999977,
+      "p95Ms": 0.4462999999999937,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 3,
+      "inputBytes": 282,
+      "chunkBytes": 1,
+      "snapshotSHA256": "89d6e5a3fb022be57ad6ea8cd1f3916a165e232e1c6a5e0b6d69105c7ed5355a"
+    },
+    {
+      "engine": "current",
+      "workload": "bytewise-form",
+      "p50Ms": 0.0742000000000047,
+      "p95Ms": 0.30230000000000246,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 3,
+      "inputBytes": 282,
+      "chunkBytes": 1,
+      "snapshotSHA256": "89d6e5a3fb022be57ad6ea8cd1f3916a165e232e1c6a5e0b6d69105c7ed5355a"
+    },
+    {
+      "engine": "current",
+      "workload": "custom-metrics-1000",
+      "p50Ms": 17.97199999999998,
+      "p95Ms": 25.114299999999957,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 1001,
+      "inputBytes": 174774,
+      "chunkBytes": 1024,
+      "snapshotSHA256": "5a9b19769bb6d3d63cf1a7e1b8b6212d17d0189da093f88fdfe34ab5fb9fe4ec"
+    },
+    {
+      "engine": "wasm-custom",
+      "workload": "custom-metrics-1000",
+      "p50Ms": 34.62940000000003,
+      "p95Ms": 43.17539999999963,
+      "warmups": 10,
+      "samples": 50,
+      "operations": 1001,
+      "inputBytes": 174774,
+      "chunkBytes": 1024,
+      "snapshotSHA256": "5a9b19769bb6d3d63cf1a7e1b8b6212d17d0189da093f88fdfe34ab5fb9fe4ec"
+    }
+  ],
+  "domRuns": [
+    {
+      "engine": "before",
+      "delivery": "stream",
+      "p50Ms": 46.30000000447035,
+      "p95Ms": 55.79999999701977,
+      "warmups": 3,
+      "samples": 15
+    },
+    {
+      "engine": "current",
+      "delivery": "stream",
+      "p50Ms": 16.899999998509884,
+      "p95Ms": 21,
+      "warmups": 3,
+      "samples": 15
+    },
+    {
+      "engine": "before",
+      "delivery": "whole-source",
+      "p50Ms": 37,
+      "p95Ms": 42,
+      "warmups": 3,
+      "samples": 15
+    },
+    {
+      "engine": "current",
+      "delivery": "whole-source",
+      "p50Ms": 16.100000001490116,
+      "p95Ms": 18.100000001490116,
+      "warmups": 3,
+      "samples": 15
+    }
+  ],
+  "method": "Same-machine before/after. Before code rebuilt from pinned Git commit; current includes generic schema validation, custom renderer lifecycle and child-count/append-path optimizations. JS bundles minified with identical esbuild options; gzip level 9; CSS excluded. Node includes session creation, stream processing, snapshot and disposal (10 warmups, 50 samples). Browser 1000 text nodes, same comparison harness (3 warmups,15 samples), 1 KiB chunks or whole-source, synchronous commits; excludes network, paint and disposal. Custom case has 1000 nested-prop Metric nodes under Panel; TS and Wasm hashes must match. Wasm compilation and createLibrary validation are outside timing. Before Wasm size is the original recorded artifact, not rebuilt."
+}

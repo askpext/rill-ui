@@ -1,11 +1,28 @@
+import { builtins, type JSONValue } from "./schema.js";
 import { type Batch, type Engine, type UINode } from "./index.js";
 export interface Action {
   id: string;
   action: string;
   values: Record<string, string>;
+  params?: JSONValue;
 }
+export interface ComponentView {
+  element: HTMLElement;
+  content?: HTMLElement;
+  update(node: UINode, previous?: UINode): void;
+  dispose?(): void;
+}
+export interface ComponentContext {
+  emit(action: string, params?: JSONValue): void;
+}
+export type ComponentFactory = (
+  node: UINode,
+  context: ComponentContext,
+) => ComponentView;
 interface View {
   node: UINode;
+  active: boolean;
+  custom?: ComponentView;
   element: HTMLElement;
   content: HTMLElement;
   control?: HTMLInputElement;
@@ -13,6 +30,7 @@ interface View {
 }
 export interface RendererOptions {
   engine: Engine;
+  components?: Record<string, ComponentFactory>;
   onAction?: (event: Action) => void;
   onError?: (error: { line: number; code: string }) => void;
 }
@@ -20,11 +38,68 @@ export interface RendererOptions {
 export function createRenderer(host: HTMLElement, options: RendererOptions) {
   const engine = options.engine;
   const views = new Map<string, View>();
+  const factories = { ...options.components };
+  for (const name of Object.keys(factories))
+    if (
+      !Object.hasOwn(engine.components, name) ||
+      typeof factories[name] !== "function"
+    )
+      throw new Error("Unregistered renderer: " + name);
+  for (const name of Object.keys(engine.components))
+    if (!Object.hasOwn(builtins, name) && !Object.hasOwn(factories, name))
+      throw new Error("Missing renderer: " + name);
   let disposed = false;
   host.replaceChildren();
   host.classList.add("rill");
+  function emit(view: View, action: string, params?: JSONValue) {
+    if (disposed || !view.active || views.get(view.node.id) !== view) return;
+    const values = Object.fromEntries(
+      [...views]
+        .filter(([, v]) => v.control)
+        .map(([id, v]) => [id, v.control!.value]),
+    );
+    options.onAction?.({
+      id: view.node.id,
+      action,
+      values,
+      ...(params === undefined ? {} : { params }),
+    });
+  }
+  function cleanup(view: View) {
+    if (view.active) {
+      view.active = false;
+      view.custom?.dispose?.();
+    }
+  }
   function make(node: UINode): View {
-    const el = document.createElement(
+    if (Object.hasOwn(factories, node.type)) {
+      const view: View = { node, active: true, element: host, content: host };
+      const custom = factories[node.type](node, {
+        emit: (action, params) => emit(view, action, params),
+      });
+      const element = custom?.element,
+        content = custom?.content ?? element;
+      if (
+        !element ||
+        element.nodeType !== 1 ||
+        element.ownerDocument !== host.ownerDocument ||
+        element.parentNode ||
+        element === host ||
+        !content ||
+        content.nodeType !== 1 ||
+        !element.contains(content) ||
+        typeof custom.update !== "function"
+      ) {
+        custom?.dispose?.();
+        throw new Error("Invalid component view: " + node.type);
+      }
+      view.element = element;
+      view.content = content;
+      view.custom = custom;
+      element.dataset.rillId = node.id;
+      return view;
+    }
+    const el = host.ownerDocument.createElement(
       node.type === "button"
         ? "button"
         : node.type === "input"
@@ -39,38 +114,27 @@ export function createRenderer(host: HTMLElement, options: RendererOptions) {
     );
     el.className = `rill-${node.type}`;
     el.dataset.rillId = node.id;
-    const view: View = { node, element: el, content: el };
+    const view: View = { node, active: true, element: el, content: el };
     if (node.type === "input") {
-      view.caption = document.createElement("span");
-      view.control = document.createElement("input");
+      view.caption = host.ownerDocument.createElement("span");
+      view.control = host.ownerDocument.createElement("input");
       view.control.type = "text";
       el.append(view.caption, view.control);
     } else if (node.type === "card") {
-      view.caption = document.createElement("h3");
-      view.content = document.createElement("div");
+      view.caption = host.ownerDocument.createElement("h3");
+      view.content = host.ownerDocument.createElement("div");
       view.content.className = "rill-stack";
       el.append(view.caption, view.content);
     } else if (node.type === "progress") {
-      view.caption = document.createElement("span");
-      const progress = document.createElement("progress");
+      view.caption = host.ownerDocument.createElement("span");
+      const progress = host.ownerDocument.createElement("progress");
       progress.max = 100;
       el.append(view.caption, progress);
     } else if (node.type === "button") {
       (el as HTMLButtonElement).type = "button";
       el.addEventListener("click", () => {
-        if (disposed) return;
-        const current = views.get(node.id)!;
-        if (typeof current.node.props.action !== "string") return;
-        const values = Object.fromEntries(
-          [...views]
-            .filter(([, v]) => v.control)
-            .map(([id, v]) => [id, v.control!.value]),
-        );
-        options.onAction?.({
-          id: node.id,
-          action: current.node.props.action,
-          values,
-        });
+        const action = view.node.props.action;
+        if (typeof action === "string") emit(view, action);
       });
     }
     return view;
@@ -85,54 +149,91 @@ export function createRenderer(host: HTMLElement, options: RendererOptions) {
           if (child.node.parent === node.id)
             fresh.content.append(child.element);
         view.element.replaceWith(fresh.element);
+        views.set(node.id, fresh);
+        cleanup(view);
       }
       view = fresh;
       views.set(node.id, view);
     }
-    const p = node.props;
-    if (node.type === "text") view.element.textContent = String(p.text ?? "");
-    if (node.type === "button")
-      view.element.textContent = String(p.label ?? node.id);
-    if (view.caption) view.caption.textContent = String(p.label ?? node.id);
-    if (view.control) {
-      view.control.placeholder = String(p.placeholder ?? "");
-      // Repeated model echoes must not overwrite user edits or reset selection/focus.
-      if (!previous || p.value !== previous.props.value)
-        view.control.value = String(p.value ?? "");
+    if (view.custom) view.custom.update(node, previous);
+    else {
+      const p = node.props;
+      if (node.type === "text") view.element.textContent = String(p.text ?? "");
+      if (node.type === "button")
+        view.element.textContent = String(p.label ?? node.id);
+      if (view.caption) view.caption.textContent = String(p.label ?? node.id);
+      if (view.control) {
+        view.control.placeholder = String(p.placeholder ?? "");
+        // Repeated model echoes must not overwrite user edits or reset selection/focus.
+        if (!previous || p.value !== previous.props.value)
+          view.control.value = String(p.value ?? "");
+      }
+      if (node.type === "progress")
+        view.element.querySelector("progress")!.value = Number(p.value ?? 0);
     }
-    if (node.type === "progress")
-      view.element.querySelector("progress")!.value = Number(p.value ?? 0);
     view.node = node;
     const parent =
       node.parent === null ? host : views.get(node.parent)!.content;
-    const siblings = [...views.values()].filter(
-      (v) => v.node.parent === node.parent,
-    );
-    const next =
-      siblings
-        .slice(siblings.indexOf(view) + 1)
-        .find((v) => v.element.parentElement === parent)?.element ?? null;
-    if (
-      view.element.parentElement !== parent ||
-      view.element.nextElementSibling !== next
-    )
+    if (!previous) parent.append(view.element);
+    else if (previous.parent !== node.parent) {
+      const siblings = [...views.values()].filter(
+        (v) => v.node.parent === node.parent,
+      );
+      const next =
+        siblings
+          .slice(siblings.indexOf(view) + 1)
+          .find((v) => v.element.parentElement === parent)?.element ?? null;
       parent.insertBefore(view.element, next);
-  }
-  function apply(batch: Batch) {
-    for (const change of batch.changes) {
-      if (change.op === "upsert") upsert(change.node);
-      else
-        for (const id of change.ids) {
-          views.get(id)?.element.remove();
-          views.delete(id);
-        }
     }
-    for (const error of batch.errors) options.onError?.(error);
-    return batch;
+  }
+
+  function apply(batch: Batch) {
+    try {
+      for (const change of batch.changes) {
+        if (change.op === "upsert") upsert(change.node);
+        else
+          for (const id of change.ids) {
+            const view = views.get(id);
+            views.delete(id);
+            if (view) {
+              view.element.remove();
+              cleanup(view);
+            }
+          }
+      }
+      for (const error of batch.errors) options.onError?.(error);
+      return batch;
+    } catch (error) {
+      try {
+        dispose();
+      } catch {}
+      throw error;
+    }
   }
   const check = () => {
     if (disposed) throw new Error("Renderer disposed");
   };
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    const errors: unknown[] = [];
+    for (const view of views.values())
+      try {
+        cleanup(view);
+      } catch (error) {
+        errors.push(error);
+      }
+    views.clear();
+    try {
+      engine.dispose();
+    } catch (error) {
+      errors.push(error);
+    }
+    host.replaceChildren();
+    host.classList.remove("rill");
+    if (errors.length)
+      throw new AggregateError(errors, "Component cleanup failed");
+  }
   return {
     push(bytes: Uint8Array) {
       check();
@@ -146,15 +247,7 @@ export function createRenderer(host: HTMLElement, options: RendererOptions) {
       check();
       return engine.snapshot();
     },
-    dispose() {
-      if (!disposed) {
-        disposed = true;
-        engine.dispose();
-        views.clear();
-        host.replaceChildren();
-        host.classList.remove("rill");
-      }
-    },
+    dispose,
   };
 }
 

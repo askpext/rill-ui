@@ -1,0 +1,6 @@
+{"op":"upsert","id":"dashboard","type":"Panel","parent":null,"props":{"label":"YOUR COMPONENTS, STREAMING"}}
+{"op":"upsert","id":"intro","type":"text","parent":"dashboard","props":{"text":"Registered by the app. Validated by the engine."}}
+{"op":"upsert","id":"score","type":"Metric","parent":"dashboard","props":{"label":"Workspace health","value":32,"tone":"neutral"}}
+{"op":"upsert","id":"score","type":"Metric","parent":"dashboard","props":{"label":"Workspace health","value":76,"tone":"positive","samples":[32,55,76]}}
+{"op":"upsert","id":"score","type":"Metric","parent":"dashboard","props":{"label":"Workspace health","value":94,"tone":"positive","samples":[32,55,76,94]}}
+{"op":"upsert","id":"hint","type":"text","parent":"dashboard","props":{"text":"Tap the metric. Its action goes to your app, never straight to a tool."}}

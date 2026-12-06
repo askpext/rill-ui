@@ -1,3 +1,6 @@
+import { generatePrompt } from "/dist/prompt.js";
+import { createLibrary } from "/dist/library.js";
+import { components as customComponents } from "/examples/components.js";
 import { StreamEngine } from "/dist/index.js";
 import { createRenderer } from "/dist/dom.js";
 import { createWasmEngine } from "/dist/wasm.js";
@@ -7,9 +10,7 @@ let renderer,
   paused = false,
   position = 0,
   generation = 0;
-const lines = (await (await fetch("/examples/welcome.ndjson")).text())
-  .trim()
-  .split("\n");
+let lines = [];
 function tick() {
   if (paused) return;
   if (position === lines.length) {
@@ -34,22 +35,41 @@ async function start() {
   paused = false;
   $("pause").textContent = "Pause";
   $("status").textContent = "Starting";
+  const custom = $("example").value === "custom";
+  const [source, manifest] = await Promise.all([
+    fetch(custom ? "/examples/custom.ndjson" : "/examples/welcome.ndjson").then(
+      (r) => r.text(),
+    ),
+    custom
+      ? fetch("/examples/custom.manifest.json").then((r) => r.json())
+      : Promise.resolve({ components: {} }),
+  ]);
+  if (own !== generation) return;
+  lines = source.trim().split("\n");
+  const library = createLibrary(manifest.components);
+  $("prompt").textContent = generatePrompt(library);
   const engine =
     $("engine").value === "wasm"
-      ? await createWasmEngine(await wasmBytes())
-      : new StreamEngine();
+      ? await createWasmEngine(await wasmBytes(), library)
+      : new StreamEngine(library);
   if (own !== generation) {
     engine?.dispose();
     return;
   }
   renderer = createRenderer($("output"), {
     engine,
+    components: custom ? customComponents : {},
     onError: (e) => {
       $("status").textContent = e.code;
     },
     onAction: (e) => {
       $("action").textContent =
-        "↳ " + e.action + " · " + (e.values.name || "Hello, stranger");
+        "↳ " +
+        e.action +
+        " · " +
+        (e.params
+          ? JSON.stringify(e.params)
+          : e.values.name || "Hello, stranger");
     },
   });
   tick();
@@ -62,6 +82,7 @@ function replay() {
 }
 $("play").onclick = replay;
 $("engine").onchange = replay;
+$("example").onchange = replay;
 $("pause").onclick = () => {
   paused = !paused;
   $("pause").textContent = paused ? "Resume" : "Pause";

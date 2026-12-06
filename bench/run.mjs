@@ -29,6 +29,16 @@ const sizes = {
   typescriptCore: size(
     await bundle("export {StreamEngine} from './dist/index.js'"),
   ),
+  typescriptDOMWithRegistry: size(
+    await bundle(
+      "export {StreamEngine} from './dist/index.js';export {createRenderer,consume} from './dist/dom.js';export {createLibrary} from './dist/library.js';",
+    ),
+  ),
+  typescriptDOMWithRegistryAndPrompt: size(
+    await bundle(
+      "export {StreamEngine} from './dist/index.js';export {createRenderer,consume} from './dist/dom.js';export {createLibrary} from './dist/library.js';export {generatePrompt} from './dist/prompt.js';",
+    ),
+  ),
   wasmBridge: size(
     await bundle("export {createWasmEngine} from './dist/wasm.js'"),
   ),

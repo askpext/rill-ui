@@ -1,9 +1,19 @@
+import {
+  unicode,
+  builtins,
+  identifier,
+  object,
+  matches,
+  type Registry,
+  type JSONValue,
+} from "./schema.js";
+export type { JSONValue, ComponentDefinition, PropSchema } from "./schema.js";
 export type Kind =
   "stack" | "row" | "card" | "text" | "button" | "input" | "progress";
-export type Props = Record<string, string | number>;
+export type Props = Record<string, JSONValue>;
 export interface UINode {
   id: string;
-  type: Kind;
+  type: string;
   parent: string | null;
   props: Props;
 }
@@ -18,6 +28,7 @@ export interface Batch {
   errors: Issue[];
 }
 export interface Engine {
+  readonly components: Registry["components"];
   push(chunk: Uint8Array): Batch;
   finish(): Batch;
   snapshot(): UINode[];
@@ -29,31 +40,7 @@ export const limits = {
   streamBytes: 8388608,
 } as const;
 
-const containers = new Set(["stack", "row", "card"]);
-const keys: Record<string, Record<string, "string" | "number">> = {
-  stack: {},
-  row: {},
-  card: { label: "string" },
-  text: { text: "string" },
-  button: { label: "string", action: "string" },
-  input: { label: "string", value: "string", placeholder: "string" },
-  progress: { label: "string", value: "number" },
-};
-const identifier = (v: unknown): v is string =>
-  typeof v === "string" && /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(v);
-const object = (v: unknown): v is Record<string, unknown> =>
-  v !== null && typeof v === "object" && !Array.isArray(v);
 const copy = <T>(v: T): T => structuredClone(v);
-function unicode(value: string): boolean {
-  for (let i = 0; i < value.length; i++) {
-    const c = value.charCodeAt(i);
-    if (c >= 0xd800 && c <= 0xdbff) {
-      const next = value.charCodeAt(++i);
-      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
-    } else if (c >= 0xdc00 && c <= 0xdfff) return false;
-  }
-  return true;
-}
 function validJSON(text: string): boolean {
   let depth = 0,
     quoted = false,
@@ -87,6 +74,15 @@ function validJSON(text: string): boolean {
 /** A session owns its tree. Each complete line commits atomically; errors leave that line unapplied. */
 export class StreamEngine implements Engine {
   private nodes = new Map<string, UINode>();
+  private children = new Map<string, number>();
+  readonly components: Registry["components"];
+  constructor(library?: Registry) {
+    this.components = library?.components ?? builtins;
+  }
+  private count(parent: string | null, delta: number) {
+    if (parent !== null)
+      this.children.set(parent, (this.children.get(parent) ?? 0) + delta);
+  }
   private pending: number[] = [];
   private bytes = 0;
   private line = 0;
@@ -140,6 +136,7 @@ export class StreamEngine implements Engine {
   }
   dispose(): void {
     this.nodes.clear();
+    this.children.clear();
     this.pending = [];
     this.closed = true;
   }
@@ -182,7 +179,12 @@ export class StreamEngine implements Engine {
         }
       }
       const ids = [...this.nodes.keys()].filter((id) => removed.has(id));
-      for (const id of ids) this.nodes.delete(id);
+      for (const id of ids) {
+        const parent = this.nodes.get(id)!.parent;
+        if (parent !== null && !removed.has(parent)) this.count(parent, -1);
+        this.children.delete(id);
+        this.nodes.delete(id);
+      }
       out.changes.push({ op: "remove", ids });
       return;
     }
@@ -192,49 +194,38 @@ export class StreamEngine implements Engine {
         (k) => !["op", "id", "type", "parent", "props"].includes(k),
       ) ||
       typeof v.type !== "string" ||
-      !Object.hasOwn(keys, v.type) ||
+      !Object.hasOwn(this.components, v.type) ||
       !(v.parent === null || identifier(v.parent)) ||
       !object(v.props)
     )
       return fail("SCHEMA");
-    const allowed = keys[v.type];
-    for (const [k, value] of Object.entries(v.props)) {
-      if (
-        !Object.hasOwn(allowed, k) ||
-        typeof value !== allowed[k] ||
-        (typeof value === "number" && !Number.isFinite(value))
-      )
-        return fail("PROPS");
-    }
-    if (
-      v.type === "progress" &&
-      typeof v.props.value === "number" &&
-      (v.props.value < 0 || v.props.value > 100)
-    )
-      return fail("PROPS");
+    const definition = this.components[v.type];
+    if (!matches(definition.props, v.props)) return fail("PROPS");
     if (v.parent !== null) {
       const parent = this.nodes.get(v.parent);
       if (!parent) return fail("PARENT");
-      if (!containers.has(parent.type)) return fail("PARENT_TYPE");
+      if (!this.components[parent.type].container) return fail("PARENT_TYPE");
       let cursor: string | null = v.parent;
       while (cursor !== null) {
         if (cursor === v.id) return fail("CYCLE");
         cursor = this.nodes.get(cursor)?.parent ?? null;
       }
     }
-    if (
-      !containers.has(v.type) &&
-      [...this.nodes.values()].some((n) => n.parent === v.id)
-    )
+    if (!definition.container && (this.children.get(v.id) ?? 0) > 0)
       return fail("HAS_CHILDREN");
     if (!this.nodes.has(v.id) && this.nodes.size >= limits.nodes)
       return fail("NODE_LIMIT");
     const node: UINode = {
       id: v.id,
-      type: v.type as Kind,
+      type: v.type,
       parent: v.parent,
       props: v.props as Props,
     };
+    const previous = this.nodes.get(node.id);
+    if (!previous || previous.parent !== node.parent) {
+      if (previous) this.count(previous.parent, -1);
+      this.count(node.parent, 1);
+    }
     this.nodes.set(node.id, node);
     out.changes.push({ op: "upsert", node: copy(node) });
   }

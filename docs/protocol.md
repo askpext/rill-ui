@@ -8,7 +8,7 @@ A stream is UTF-8 NDJSON: one JSON object per physical line. Emit raw objects, w
 {"op":"upsert","id":"save","type":"button","parent":"root","props":{"label":"Save","action":"contact.save"}}
 ```
 
-`upsert` requires exactly `op`, `id`, `type`, `parent`, and `props`. IDs match `[A-Za-z][A-Za-z0-9_-]{0,63}`. `parent` is null for a root, or the ID of an existing stack, row, or card. Create parents first. Unknown keys and props are errors. Optional props default in the renderer; no prop is required.
+`upsert` requires exactly `op`, `id`, `type`, `parent`, and `props`. IDs match `[A-Za-z][A-Za-z0-9_-]{0,63}`. `parent` is null for a root, or the ID of an existing registered container (stack, row and card are built-in containers). Create parents first. Unknown keys and props are errors. No built-in prop is required; custom schemas may require props.
 
 | Type     | Allowed props                                          |
 | -------- | ------------------------------------------------------ |
@@ -19,6 +19,8 @@ A stream is UTF-8 NDJSON: one JSON object per physical line. Emit raw objects, w
 | button   | label: string, action: string                          |
 | input    | label: string, placeholder: string, value: string      |
 | progress | label: string, value: finite number from 0 through 100 |
+
+The host may register additional component names, prop schemas and containers through `createLibrary` from `/library`. Pass that same library to `new StreamEngine(library)` or `createWasmEngine(bytes, library)`. Custom props can include nested objects, arrays, booleans and null; their required fields, enum and numeric bounds are enforced by both engines. See [custom components](components.md) for the supported schema subset and renderer lifecycle. Unregistered types remain `SCHEMA` errors, and invalid custom props produce `PROPS` without changing the previous node.
 
 An upsert **replaces** the node's props, retaining its position in global insertion order. It can change type or parent, provided the tree remains valid. Sibling order follows global insertion order, including after reparenting. You cannot turn a parent with children into a leaf, or create a cycle. Multiple roots are allowed.
 
@@ -44,6 +46,6 @@ The renderer owns the host's children. It uses native inputs, buttons and progre
 
 Input nodes retain the same DOM element on same-type updates. An unchanged `value` prop preserves the user's edit and selection; a changed or removed `value` explicitly resets it. Replacing a node's type or moving it between parents can affect focus according to browser behavior. Other updates do not intentionally restore focus.
 
-A button emits `{id, action, values}` to the host callback. `values` maps current input IDs to user-entered text. **Action strings are untrusted requests.** The application must allowlist them and perform its own authentication, authorization and confirmation for consequential actions. The engine never executes an action itself. Streams can still contain misleading content: this protocol is not a trusted-content or process sandbox.
+A button emits `{id, action, values}` to the host callback. `values` maps current built-in input IDs to user-entered text. A trusted custom renderer can emit the same event with optional JSON `params`; emissions from removed or disposed views are ignored. **Action strings are untrusted requests.** The application must allowlist them and perform its own authentication, authorization and confirmation for consequential actions. The engine never executes an action itself. Streams can still contain misleading content: this protocol is not a trusted-content or process sandbox.
 
 `consume(readableStream, renderer, signal?)` reads an already-decoded byte stream and finishes on EOF. It does not extract text from a provider's SSE/JSON envelopes. Extract model text on your server before forwarding NDJSON. Cancellation stops reading, leaves committed UI visible, and discards nothing automatically; dispose or replace the renderer when abandoning a session. Never expose provider API keys in the browser.

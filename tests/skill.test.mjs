@@ -47,4 +47,27 @@ test("portable skill helper validates real fixtures outside the repository", () 
     { encoding: "utf8" },
   );
   assert.equal(missing.status, 2);
+  const custom = spawnSync(
+    process.execPath,
+    [
+      join(dir, "skill/scripts/validate.mjs"),
+      resolve("examples/custom.ndjson"),
+      "--library",
+      resolve("examples/custom.manifest.json"),
+    ],
+    { cwd: dir, encoding: "utf8" },
+  );
+  assert.equal(custom.status, 0, custom.stderr);
+  assert.equal(JSON.parse(custom.stdout).nodes, 4);
+  const prompt = spawnSync(
+    process.execPath,
+    [
+      join(dir, "skill/scripts/prompt.mjs"),
+      resolve("examples/custom.manifest.json"),
+    ],
+    { cwd: dir, encoding: "utf8" },
+  );
+  assert.equal(prompt.status, 0, prompt.stderr);
+  assert.match(prompt.stdout, /Metric/);
+  assert.match(prompt.stdout, /required/);
 });

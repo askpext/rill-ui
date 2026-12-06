@@ -1,6 +1,6 @@
 # Local benchmark
 
-2026-12-06T15:33:10.801Z
+2026-12-06T17:37:54.757Z
 
 AMD Ryzen 5 5500H with Radeon Graphics         ; Windows_NT x64; Node v24.12.0.
 
@@ -8,18 +8,20 @@ Fresh Node process per engine/workload; 10 warmups then 50 sessions. Timed sessi
 
 | Workload | TS p50 ms | Wasm p50 ms | TS p95 ms | Wasm p95 ms |
 |---|---:|---:|---:|---:|
-| small-form | 0.047 | 0.216 | 0.165 | 0.459 |
-| dashboard-1000 | 15.030 | 23.261 | 25.113 | 35.396 |
-| updates-1000 | 9.125 | 13.138 | 12.876 | 16.529 |
-| bytewise-form | 0.070 | 0.753 | 0.282 | 1.099 |
+| small-form | 0.097 | 0.412 | 0.216 | 0.937 |
+| dashboard-1000 | 13.866 | 23.649 | 21.597 | 30.048 |
+| updates-1000 | 12.110 | 20.755 | 15.016 | 26.370 |
+| bytewise-form | 0.106 | 1.079 | 0.281 | 1.716 |
 
 | Artifact | Raw bytes | Gzip bytes | Brotli bytes |
 |---|---:|---:|---:|
-| typescriptCore | 3765 | 1629 | 1470 |
-| wasmBridge | 645 | 372 | 328 |
-| typescriptDOM | 6611 | 2666 | 2411 |
-| wasmDOMBridge | 3491 | 1467 | 1305 |
-| wasmBinary | 113545 | 49234 | 42640 |
+| typescriptCore | 5321 | 2096 | 1867 |
+| typescriptDOMWithRegistry | 12163 | 4412 | 3972 |
+| typescriptDOMWithRegistryAndPrompt | 13874 | 5216 | 4630 |
+| wasmBridge | 2039 | 782 | 679 |
+| typescriptDOM | 9311 | 3552 | 3196 |
+| wasmDOMBridge | 6029 | 2272 | 2028 |
+| wasmBinary | 132473 | 55609 | 46303 |
 | css | 1501 | 661 | 543 |
 
 One local run, not a general performance guarantee. See [raw results](latest.json) for input sizes, CPU time, compile/first-session timing, snapshot hashes and whole-process memory measurements.

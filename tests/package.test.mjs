@@ -39,13 +39,20 @@ test("packed artifact works as an external ESM and TypeScript consumer", () => {
   const entry = `import {StreamEngine} from '@askpext/rill-ui';
 import {createRenderer} from '@askpext/rill-ui/dom';
 import {createWasmEngine} from '@askpext/rill-ui/wasm';
+import {createLibrary} from '@askpext/rill-ui/library';
+import {generatePrompt} from '@askpext/rill-ui/prompt';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 assert.equal(typeof createRenderer,'function');
 const bytes=readFileSync(new URL(import.meta.resolve('@askpext/rill-ui/engine.wasm')));
-const wasm=await createWasmEngine(bytes);const ts=new StreamEngine();
+const library=createLibrary({Badge:{props:{type:'object',properties:{title:{type:'string'}},required:['title']}}});
+assert.match(generatePrompt(library),/Badge/);
+const wasm=await createWasmEngine(bytes,library);const ts=new StreamEngine(library);
+const customLine=new TextEncoder().encode(JSON.stringify({op:'upsert',id:'badge',type:'Badge',parent:null,props:{title:'Registered'}})+'\\n');
+assert.deepEqual(ts.push(customLine),wasm.push(customLine));
+assert.equal(wasm.snapshot()[0].type,'Badge');
 const line=new TextEncoder().encode(JSON.stringify({op:'upsert',id:'a',type:'text',parent:null,props:{text:'consumer'}})+'\\n');
-assert.deepEqual(ts.push(line),wasm.push(line));assert.equal(wasm.snapshot()[0].props.text,'consumer');
+assert.deepEqual(ts.push(line),wasm.push(line));assert.equal(wasm.snapshot()[1].props.text,'consumer');
 assert.ok(readFileSync(new URL(import.meta.resolve('@askpext/rill-ui/style.css'))).length);ts.dispose();wasm.dispose();`;
   writeFileSync(join(dir, "check.mjs"), entry);
   const run = spawnSync(process.execPath, ["check.mjs"], {
@@ -55,7 +62,7 @@ assert.ok(readFileSync(new URL(import.meta.resolve('@askpext/rill-ui/style.css')
   assert.equal(run.status, 0, run.stderr);
   writeFileSync(
     join(dir, "types.ts"),
-    `import {StreamEngine,type Engine} from '@askpext/rill-ui'; import {createRenderer} from '@askpext/rill-ui/dom'; import {createWasmEngine} from '@askpext/rill-ui/wasm'; const e:Engine=new StreamEngine(); e.push(new Uint8Array()); createRenderer(document.body,{engine:e,onAction:event=>console.log(event.values)}); void createWasmEngine(new ArrayBuffer(0));`,
+    `import {createLibrary} from '@askpext/rill-ui/library'; import {generatePrompt} from '@askpext/rill-ui/prompt'; import {StreamEngine,type Engine} from '@askpext/rill-ui'; import {createRenderer} from '@askpext/rill-ui/dom'; import {createWasmEngine} from '@askpext/rill-ui/wasm'; const library=createLibrary({Badge:{props:{type:'object',properties:{title:{type:'string',enum:['hello','world'] as const}},required:['title'] as const}}}); generatePrompt(library); const e:Engine=new StreamEngine(library); e.push(new Uint8Array()); createRenderer(document.body,{engine:e,onAction:event=>console.log(event.values)}); void createWasmEngine(new ArrayBuffer(0));`,
   );
   const typecheck = spawnSync(
     process.execPath,

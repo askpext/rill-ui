@@ -9,7 +9,8 @@
     "README.md",
     "docs/protocol.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md"
+    "THIRD_PARTY_NOTICES.md",
+    "docs/components.md"
   ],
   "exports": {
     ".": {
@@ -25,7 +26,15 @@
       "import": "./dist/wasm.js"
     },
     "./engine.wasm": "./dist/engine.wasm",
-    "./style.css": "./dist/style.css"
+    "./style.css": "./dist/style.css",
+    "./library": {
+      "types": "./dist/library.d.ts",
+      "import": "./dist/library.js"
+    },
+    "./prompt": {
+      "types": "./dist/prompt.d.ts",
+      "import": "./dist/prompt.js"
+    }
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -38,7 +47,8 @@
     "licenses": "node scripts/licenses.mjs",
     "bench:openui:setup": "npm ci --prefix bench/openui --ignore-scripts",
     "bench:openui": "node bench/openui/run.mjs",
-    "bench:openui:verify": "node bench/openui/probe.mjs"
+    "bench:openui:verify": "node bench/openui/probe.mjs",
+    "bench:registry": "node bench/registry.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.1",

@@ -1,0 +1,71 @@
+{
+  "stack": {
+    "description": "Vertical layout",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "row": {
+    "description": "Horizontal wrapping layout",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    }
+  },
+  "card": {
+    "description": "Labeled panel",
+    "container": true,
+    "props": {
+      "type": "object",
+      "properties": { "label": { "type": "string" } },
+      "additionalProperties": false
+    }
+  },
+  "text": {
+    "description": "Plain text",
+    "props": {
+      "type": "object",
+      "properties": { "text": { "type": "string" } },
+      "additionalProperties": false
+    }
+  },
+  "button": {
+    "description": "Host-owned action",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "action": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "input": {
+    "description": "Text input",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": "string" },
+        "placeholder": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "progress": {
+    "description": "Progress from 0 through 100",
+    "props": {
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "additionalProperties": false
+    }
+  }
+}

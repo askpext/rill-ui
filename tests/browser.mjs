@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { serve } from "../scripts/serve.mjs";
 import { mkdirSync } from "node:fs";
+import { registryBrowserChecks } from "./registry-browser.mjs";
 const server = await serve(0),
   base = `http://127.0.0.1:${server.address().port}`;
 let browser;
@@ -14,6 +15,7 @@ try {
         ? { channel: "msedge" }
         : {},
   );
+  registryBrowserChecks(browser, base);
   for (const kind of ["ts", "wasm"])
     test(`native DOM behavior with ${kind}`, async () => {
       const page = await browser.newPage();
@@ -169,6 +171,20 @@ try {
       await page.getByPlaceholder("Your name").fill("Ada");
       await page.getByRole("button", { name: "Let's begin" }).click();
       assert.match(await page.locator("#action").textContent(), /Ada/);
+      await page.getByLabel("Example", { exact: true }).selectOption("custom");
+      await page
+        .getByRole("button", { name: "Workspace health · 94" })
+        .waitFor();
+      await page.getByRole("button", { name: "Workspace health · 94" }).click();
+      assert.match(
+        await page.locator("#action").textContent(),
+        /metric.inspect/,
+      );
+      assert.match(await page.locator("#prompt").textContent(), /Metric/);
+      await page.screenshot({
+        path: "docs/custom-components.png",
+        fullPage: true,
+      });
       assert.deepEqual(errors, []);
       await page.setViewportSize({ width: 390, height: 844 });
       assert.equal(
